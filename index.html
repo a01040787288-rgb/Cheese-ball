@@ -480,9 +480,9 @@ function donate() {
   clearTimeout(donTimer); donTimer = setTimeout(() => el.style.display = 'none', 3200); snd.donate();
 }
 
-// 방송 분위기: 댓글은 0.6~1.6초마다 (가끔 연속으로), 후원은 8~12초마다
+// 방송 분위기: 댓글은 0.6~1.6초마다 (가끔 연속으로), 후원은 10~30초 사이 랜덤
 (function autoChat() { chat(); if (Math.random() < .3) setTimeout(chat, 250); setTimeout(autoChat, 600 + Math.random()*1000); })();
-(function autoDonate() { setTimeout(() => { donate(); autoDonate(); }, 8000 + Math.random()*4000); })();
+(function autoDonate() { setTimeout(() => { donate(); autoDonate(); }, 10000 + Math.random()*20000); })();
 $('live').style.display = 'inline-block';
 
 /* ================= sound (먹방에서 가져옴) ================= */
