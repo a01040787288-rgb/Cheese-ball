@@ -34,7 +34,7 @@
   #msg{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 58px);transform:translateX(-50%);z-index:5;pointer-events:none;
     font-size:13.5px;font-weight:800;background:rgba(255,250,240,.9);padding:8px 15px;border-radius:999px;
     box-shadow:0 4px 14px var(--shadow);max-width:92vw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #chat{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 104px);width:min(58%,330px);z-index:5;pointer-events:none;
+  #chat{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 64px);width:min(58%,330px);z-index:5;pointer-events:none;
     font-size:13.5px;line-height:1.45;font-weight:700;color:#fff;text-shadow:0 1px 4px #000,0 0 6px rgba(0,0,0,.8)}
   body:not(.cam) #chat{color:#5a3a1c;text-shadow:0 1px 0 #fff}
   #chat div{margin:2px 0;transition:opacity .6s} #chat b{color:#f2a93b;margin-right:6px}
@@ -94,29 +94,13 @@
     <h1>말랑 치즈볼 <span>●</span></h1>
     <div class="sub"><span id="live">LIVE</span><span id="count">주무르다가 냠</span></div>
   </div>
-  <div class="mode" id="mode"><button data-m="touch" class="on">터치</button><button data-m="cam">웹캠</button></div>
 </header>
-<div id="msg">치즈볼을 주물러 보고, 👄 입으로 끌어오면 냠!</div>
 <div id="chat"></div>
 <div id="don"><div class="e">👏🧀👏</div><div class="t"></div><div class="m"></div></div>
 <div id="toast"></div>
 <div id="snd"></div>
-
-<div id="pad">
-  <div class="top"><button id="fold">⚙ 말랑 조절 ▾</button>
-    <div class="btns">
-      <label class="chip" id="l_squish">🎙 내 주무르기 소리<input type="file" accept="audio/*" data-k="squish"></label>
-      <label class="chip" id="l_crunch">🎙 내 씹기 소리<input type="file" accept="audio/*" data-k="crunch"></label>
-    </div>
-  </div>
-  <div class="body">
-    <div class="row"><label class="k" for="bounce">BOUNCE</label><input id="bounce" type="range" min="0.005" max="0.08" step="0.001" value="0.03"><output id="o_bounce"></output></div>
-    <div class="row"><label class="k" for="jiggle">JIGGLE</label><input id="jiggle" type="range" min="0.85" max="0.99" step="0.001" value="0.93"><output id="o_jiggle"></output></div>
-    <div class="row"><label class="k" for="grip">GRIP</label><input id="grip" type="range" min="0.3" max="1.5" step="0.01" value="0.85"><output id="o_grip"></output></div>
-    <div class="btns"><small style="font-size:11px;opacity:.55;font-weight:600">BOUNCE 복원력 · JIGGLE 출렁임 · GRIP 잡는 범위</small><button class="chip" id="reset">새 치즈볼</button></div>
-  </div>
-</div>
-<div id="loading">LOADING…</div>
+<div id="loading">
+LOADING…</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -465,21 +449,9 @@ function release(e) {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); wake(); tryBite(); } });
 
-/* ================= pad ================= */
-const pad = $('pad');
-['pointerdown','pointermove','touchstart','touchmove','wheel'].forEach(t => pad.addEventListener(t, e => e.stopPropagation(), { passive: true }));
-for (const id of ['bounce','jiggle','grip']) {
-  const el = $(id), out = $('o_'+id);
-  const upd = () => { P[id] = parseFloat(el.value); out.textContent = id === 'grip' ? P[id].toFixed(2) : P[id].toFixed(3);
-    el.style.setProperty('--p', ((el.value-el.min)/(el.max-el.min)*100)+'%'); };
-  el.addEventListener('input', upd); upd();
-}
-$('fold').onclick = () => { pad.classList.toggle('collapsed'); $('fold').textContent = pad.classList.contains('collapsed') ? '⚙ 말랑 조절 ▸' : '⚙ 말랑 조절 ▾'; };
-$('fold').onclick();
-$('reset').onclick = () => { wake(); spawnBall(); say('새 치즈볼!'); };
 
 /* ================= messages / broadcast ================= */
-const say = t => $('msg').textContent = t;
+const say = () => {};
 const toastEl = $('toast'); let toastT;
 function toast(m, ms = 2800) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); if (ms) toastT = setTimeout(() => toastEl.classList.remove('show'), ms); }
 const NAMES = ['치즈러버','쭉쭉이','냠냠이','새벽배송','쩝쩝박사','말랑공주','배고픈하마','야식요정'];
@@ -544,9 +516,6 @@ const snd = {
   crunch(p) { if (!A || play('crunch', p)) return; const t = A.currentTime;
     for (const at of [0, .24]) { for (let i = 0; i < 14; i++) voice(t+at+rnd(0,.1), rnd(.004,.014), 'bandpass', rnd(2500,6500), 2000, 3, rnd(.4,1.3), p, .001);
       voice(t+at+.11, .07, 'bandpass', 1500, 600, 3, .5, p, .004); } } };
-document.querySelectorAll('input[type=file]').forEach(i => i.onchange = async () => {
-  wake(); try { mine[i.dataset.k] = await A.decodeAudioData(await i.files[0].arrayBuffer()); i.parentElement.classList.add('got'); say('내 소리를 넣었어요'); }
-  catch (e) { say('이 파일은 읽지 못했어요. mp3나 wav로 시도해 주세요'); } });
 // 아이폰: 무음 스위치 무시 + 멈춘 소리 장치 깨우기
 let keep;
 function wake() {
@@ -560,12 +529,7 @@ function wake() {
 const video = $('video');
 let hands = null, face = null, camOn = false, stream = null, lastVT = -1;
 const handState = {};
-$('mode').addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return; wake();
-  if (b.dataset.m === 'cam' && !camOn) await startCam(); else if (b.dataset.m === 'touch' && camOn) stopCam();
-});
 function setModeUI() {
-  $('mode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'cam') === camOn));
   document.body.classList.toggle('cam', camOn);
   const L = camOn ? LAYOUT.cam : LAYOUT.touch; home.y = L.y; baseScale = L.s;
   say(camOn ? '엄지·검지로 집어 주무르고, 입 앞에서 앙 다물면 냠!' : '치즈볼을 주물러 보고, 👄 입으로 끌어오면 냠!');
@@ -585,7 +549,7 @@ async function startCam() {
       hands = await make(M.HandLandmarker, 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', { numHands: 2 });
       face = await make(M.FaceLandmarker, 'face_landmarker/face_landmarker/float16/1/face_landmarker.task', { outputFaceBlendshapes: true, numFaces: 1 });
     }
-    camOn = true; setModeUI(); toast('손이 보이면 엄지와 검지를 붙여서 집어요', 2600);
+    camOn = true; setModeUI(); toastEl.classList.remove('show');
   } catch (err) {
     console.error(err); stopCam();
     toast(err?.name === 'NotAllowedError' ? '카메라 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요.' : '웹캠을 시작하지 못했어요: ' + (err?.message || err), 5000);
@@ -717,7 +681,7 @@ function loop() {
 
 /* ================= boot ================= */
 new GLTFLoader().parse(b64ToBuf(GLB_B64), '', gltf => {
-  buildSim(gltf.scene); $('loading').classList.add('hide'); popT = 0; plate.position.y = home.y - baseScale*1.02;
+  buildSim(gltf.scene); $('loading').classList.add('hide'); startCam(); popT = 0; plate.position.y = home.y - baseScale*1.02;
 }, err => { console.error(err); $('loading').textContent = 'GLB 로드 실패'; });
 loop();
 // 테스트용 훅
