@@ -34,7 +34,7 @@
   #msg{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 58px);transform:translateX(-50%);z-index:5;pointer-events:none;
     font-size:13.5px;font-weight:800;background:rgba(255,250,240,.9);padding:8px 15px;border-radius:999px;
     box-shadow:0 4px 14px var(--shadow);max-width:92vw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #chat{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 64px);width:min(58%,330px);z-index:5;pointer-events:none;
+  #chat{position:fixed;left:14px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 24px);width:min(72%,380px);z-index:5;pointer-events:none;
     font-size:13.5px;line-height:1.45;font-weight:700;color:#fff;text-shadow:0 1px 4px #000,0 0 6px rgba(0,0,0,.8)}
   body:not(.cam) #chat{color:#5a3a1c;text-shadow:0 1px 0 #fff}
   #chat div{margin:2px 0;transition:opacity .6s} #chat b{color:#f2a93b;margin-right:6px}
@@ -75,7 +75,7 @@
   input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ffd98a 40%,#e89a2c 100%);border:2px solid #fff}
   #loading{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:var(--cream);font-weight:900;letter-spacing:.2em;font-size:13px;color:var(--toast);transition:opacity .5s}
   #loading.hide{opacity:0;pointer-events:none}
-  @media (max-width:480px){ #chat{width:46%;font-size:12.5px} .chip{font-size:10.5px;padding:6px 8px} .brand h1{font-size:17px} #pad .row{grid-template-columns:62px 1fr 40px} #msg{font-size:12.5px} }
+  @media (max-width:480px){ #chat{width:74%;font-size:12.5px} .chip{font-size:10.5px;padding:6px 8px} .brand h1{font-size:17px} #pad .row{grid-template-columns:62px 1fr 40px} #msg{font-size:12.5px} }
 </style>
 <script type="importmap">
 { "imports": {
@@ -416,7 +416,6 @@ function finishBall() {
   setTimeout(() => snd.crunch(0), 380);
   $('count').textContent = `치즈볼 ${eatenBalls}개 냠냠`;
   say(`치즈볼 ${eatenBalls}개째 클리어! 새 치즈볼 나와요`);
-  if (eatenBalls - lastDon >= 2 && Math.random() < .5 || eatenBalls === 1) { lastDon = eatenBalls; setTimeout(donate, 700); }
   setTimeout(spawnBall, 1100);
 }
 function spawnBall() {
@@ -454,16 +453,22 @@ addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault();
 const say = () => {};
 const toastEl = $('toast'); let toastT;
 function toast(m, ms = 2800) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); if (ms) toastT = setTimeout(() => toastEl.classList.remove('show'), ms); }
-const NAMES = ['치즈러버','쭉쭉이','냠냠이','새벽배송','쩝쩝박사','말랑공주','배고픈하마','야식요정'];
+const NAMES = ['치즈러버','쭉쭉이','냠냠이','새벽배송','쩝쩝박사','말랑공주','배고픈하마','야식요정','늘어나는치즈','바삭왕','asmr중독','새벽세시','치즈볼1호팬','먹방러','쫀득이','배달의신'];
 const CHAT = ['치즈 늘어나는 거 봐ㅠㅠㅠ','와 저 쫀득함 실화냐','소리 왜케 좋죠 ㅋㅋ','한입만요 ㅠㅠㅠ','겉바속쫀 미쳤다','주물주물 하는 거 힐링돼요','저거 어디 치즈볼이에요?','이어폰 끼고 들으니까 더 좋다',
-  '아 배고픈데 왜 보고 있지','ㅋㅋㅋ 복스럽게도 드신다','치즈볼 몇 개째예요??','말랑말랑 소리 ASMR 최고','저도 하나만 주세요','이 시간에 이러시면 어떡해요 ㅠㅠ','다음 치즈볼 가즈아~','쭈욱~~ 늘어나는 거 한번 더!','오늘 야식 치즈볼 결정ㅋㅋ','바삭 소리 좋아요'];
+  '아 배고픈데 왜 보고 있지','ㅋㅋㅋ 복스럽게도 드신다','치즈볼 몇 개째예요??','말랑말랑 소리 ASMR 최고','저도 하나만 주세요','이 시간에 이러시면 어떡해요 ㅠㅠ','다음 치즈볼 가즈아~','쭈욱~~ 늘어나는 거 한번 더!','오늘 야식 치즈볼 결정ㅋㅋ','바삭 소리 좋아요',
+  'ㅋㅋㅋㅋㅋㅋㅋㅋ','와 진짜 쫀득해 보여','치즈 더 늘려주세요!!','한 입 크게 가봐요','소리 미쳤다 진짜','입에서 녹겠다ㅠㅠ','저 지금 배달앱 켰어요','방금 들어왔어요~ 뭐 먹어요?',
+  '처음 왔는데 힐링되네요','손 너무 귀엽게 쓰신다ㅋㅋ','주물주물 한번만 더요','겉바속촉 인정','치즈볼 무한리필인가요ㅋㅋ','와 늘어나는 거 봐','앙 하는 거 너무 귀여워',
+  '오늘 몇 개 드실 거예요?','ㅠㅠㅠㅠㅠ 맛있겠다','저 치즈볼 덕후예요','소리 땜에 잠이 안 와요ㅋㅋ','말랑말랑 최고','이거 보고 치즈볼 시킴','ㄹㅇ 쫀득쫀득','👏👏👏','🧀🧀🧀','배고파요ㅠ'];
 const DON = [1000,3000,5000,10000,30000,50000], DMSG = ['너무 맛있게 드세요!!','소리 진짜 힐링돼요','치즈볼 먹고 싶어졌어요','쫀득쫀득 최고 ㅠㅠ','다음엔 치즈스틱 먹어줘요'];
 const DCOL = ['#ff5d8f','#ffd23c','#6be3ff','#9dff6b','#ff9d3c']; let donTimer = 0;
+const recent = [];
 function chat(t) {
   const c = $('chat'), d = document.createElement('div'), b = document.createElement('b');
-  b.textContent = NAMES[Math.random()*NAMES.length|0]; d.append(b, t || CHAT[Math.random()*CHAT.length|0]); c.appendChild(d);
-  while (c.children.length > 3) c.removeChild(c.firstChild);
-  setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 700); }, 6000);
+  b.textContent = NAMES[Math.random()*NAMES.length|0];
+  if (!t) { do t = CHAT[Math.random()*CHAT.length|0]; while (recent.includes(t)); recent.push(t); if (recent.length > 12) recent.shift(); }
+  d.append(b, t); c.appendChild(d);
+  while (c.children.length > 6) c.removeChild(c.firstChild);
+  setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 700); }, 5000);
 }
 function donate() {
   const el = $('don'), n = NAMES[Math.random()*NAMES.length|0], amt = DON[Math.random()*DON.length|0], c = DCOL[Math.random()*5|0];
@@ -474,6 +479,11 @@ function donate() {
     f.style.left = (62 + Math.random()*30) + '%'; f.style.animationDelay = (Math.random()*.9) + 's'; document.body.appendChild(f); setTimeout(() => f.remove(), 3800); }
   clearTimeout(donTimer); donTimer = setTimeout(() => el.style.display = 'none', 3200); snd.donate();
 }
+
+// 방송 분위기: 댓글은 0.6~1.6초마다 (가끔 연속으로), 후원은 8~12초마다
+(function autoChat() { chat(); if (Math.random() < .3) setTimeout(chat, 250); setTimeout(autoChat, 600 + Math.random()*1000); })();
+(function autoDonate() { setTimeout(() => { donate(); autoDonate(); }, 8000 + Math.random()*4000); })();
+$('live').style.display = 'inline-block';
 
 /* ================= sound (먹방에서 가져옴) ================= */
 let A;
